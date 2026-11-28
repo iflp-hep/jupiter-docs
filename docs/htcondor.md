@@ -64,6 +64,30 @@ condor_history <job-id>
 
 - Más información: <https://htcondor.readthedocs.io/en/latest/users-manual/quick-start-guide.html>
 
+## Jobs interactivos
+
+Para trabajar en una terminal en un nodo de cómputo (por ejemplo, para correr un análisis pesado o probar algo antes de mandar muchos jobs), pedí un job interactivo. Creá un archivo `interactive.sub`:
+
+```
+request_cpus = 2
+request_memory = 8 GB
+should_transfer_files = YES
+```
+
+y corré:
+
+```bash
+condor_submit -i interactive.sub
+```
+
+Cuando el job arranca, quedás en una terminal en el nodo, en un directorio temporal del job. Tenés acceso a `/mnt/R5`, a CVMFS y a las imágenes de `/opt/images`, pero no a tu `/home`: trabajá con los archivos en `/mnt/R5`. El job termina cuando salís con `exit`.
+
+- Cada slot tiene entre ~4 y ~15 GB de memoria, según el nodo. Si pedís más con `request_memory`, el job queda esperando.
+- El job interactivo ocupa un slot como cualquier otro, así que cuenta para el límite de jobs por usuario. Salí cuando termines.
+
+!!! warning "No corras análisis pesados en el nodo principal"
+    El nodo principal lo comparten todos para login, Jupyter y la GPU. Cada usuario puede usar hasta 48 GB de memoria ahí: si un proceso pasa ese límite, el sistema lo mata. Para leer archivos grandes, procesalos por partes (por ejemplo con `uproot.iterate`, guardando solo lo que necesitás de cada parte) o usá un job interactivo.
+
 ## Condor + Apptainer
 
 Para correr los jobs dentro de una imagen de Apptainer:
