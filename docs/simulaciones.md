@@ -63,7 +63,10 @@ Ver [Condor + Apptainer](htcondor.md#condor-apptainer).
 
 ## mgpd
 
-Con este comando se puede correr el workflow de forma local o en HTCondor
+!!! note "Documentación completa"
+    Esta sección resume lo básico. La documentación completa está en el [README](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md), y hay configuraciones de ejemplo en [examples](https://github.com/franaln/mg-pythia-delphes/tree/main/examples).
+
+Con este comando se puede correr el workflow de forma local o en HTCondor.
 
 Ejemplo con el directorio de configuración `project_pp_X` (con un `config.yml`) y el directorio de producción `/mnt/R5/<user>/project_pp_X_run_01`.
 
@@ -73,11 +76,22 @@ Crear un proyecto nuevo:
 mgpd create project_pp_X --process "generate p p > ta+ ta-" --level detector --mode condor
 ```
 
+Antes de correr, revisá `project_pp_X/config.yml` (imagen, `nevents` por job, `njobs`, outputs) y las cards en `project_pp_X/cards/`. Después chequeá la configuración:
+
+```bash
+mgpd validate-config project_pp_X
+```
+
+!!! warning
+    No pongas `output` ni `launch` en el bloque `process`: `mgpd` los agrega solo. Si copiás un `proc_card_mg5.dat` de MadGraph, sacale la línea `output ...`.
+
 Correr la producción en HTCondor:
 
 ```bash
 mgpd run project_pp_X -o /mnt/R5/<user>/project_pp_X_run_01 --mode condor
 ```
+
+Usá un directorio de producción nuevo para cada corrida.
 
 Ver el estado de la producción:
 
@@ -85,7 +99,7 @@ Ver el estado de la producción:
 mgpd status /mnt/R5/<user>/project_pp_X_run_01
 ```
 
-Validar el output cuando termina:
+Validar el output cuando termina. Que los jobs figuren como `completed` no significa que los outputs estén bien:
 
 ```bash
 mgpd validate-results /mnt/R5/<user>/project_pp_X_run_01
@@ -94,27 +108,42 @@ mgpd validate-results /mnt/R5/<user>/project_pp_X_run_01
 Recuperar jobs fallidos:
 
 ```bash
-mgpd recover --plan /mnt/R5/<user>/project_pp_X_run_01 --json
+mgpd recover /mnt/R5/<user>/project_pp_X_run_01 --plan --json
 mgpd recover /mnt/R5/<user>/project_pp_X_run_01 -o /mnt/R5/<user>/project_pp_X_retry_01
 mgpd execute /mnt/R5/<user>/project_pp_X_retry_01
 ```
 
-Unir el output:
+No borres ni muevas el directorio original ni los de recuperación.
+
+Unir el output, siempre desde el directorio original (así incluye las recuperaciones). El resultado queda en `merged/`:
 
 ```bash
 mgpd merge /mnt/R5/<user>/project_pp_X_run_01
 ```
 
-Tambien se puede crear un análisis simple con un archivo de configuració YAML usando los archivos de salida root de Delphes:
+También se puede crear un análisis simple con un archivo de configuración YAML usando los archivos ROOT de salida de Delphes:
 
 ```bash
 mgpd create-analysis
-# Edit analysis.yml: objects, variables, cuts and histograms.
-mgpd analyse production/merged --config analysis.yml -o analysis-results
+# Editá analysis.yml: objetos, variables, cortes e histogramas.
+mgpd analyse /mnt/R5/<user>/project_pp_X_run_01/merged --config analysis.yml -o analysis-results
 ```
 
+!!! tip "Uso avanzado"
+    Para más opciones, mirá el README:
 
+    - [Configuración](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#configuration): todas las opciones de `config.yml`, scans de parámetros y MadSpin
+    - [Jobs multicore](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#multicore-jobs)
+    - [Gridpacks](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#gridpacks)
+    - [Recuperación selectiva](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#selective-recovery) de jobs
+    - [Merge parcial o por formato](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#merging) (`--allow-partial`, `--formats`)
 
+### Modelos extra
 
-- Más información: [README](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md)
-- Ejemplos de configuración: [examples](https://github.com/franaln/mg-pythia-delphes/tree/main/examples)
+No tenés permiso para escribir en el directorio `models` de MadGraph dentro de la imagen, así que para agregar o restringir un modelo usá un directorio temporal:
+
+```
+import model sm-lepton_masses
+add model taudecay_UFO --output=./models_tmp
+import ./models_tmp-lepton_masses
+```
