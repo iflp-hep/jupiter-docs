@@ -63,10 +63,18 @@ Ver [Condor + Apptainer](htcondor.md#condor-apptainer).
 
 ## mgpd
 
-!!! note "Documentación completa"
+!!! note ""
     Esta sección resume lo básico. La documentación completa está en el [README](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md), y hay configuraciones de ejemplo en [examples](https://github.com/franaln/mg-pythia-delphes/tree/main/examples).
 
 Con este comando se puede correr el workflow de forma local o en HTCondor.
+
+!!! info "Si venís de `run_mg_pythia_delphes.sh`"
+    Podés usar el mismo archivo de configuración que usabas con el script viejo:
+
+    ```bash
+    mgpd run config.yml -o /mnt/R5/<user>/output --mode condor
+    ```
+
 
 Ejemplo con el directorio de configuración `project_pp_X` (con un `config.yml`) y el directorio de producción `/mnt/R5/<user>/project_pp_X_run_01`.
 
@@ -82,7 +90,7 @@ Antes de correr, revisá `project_pp_X/config.yml` (imagen, `nevents` por job, `
 mgpd validate-config project_pp_X
 ```
 
-!!! warning
+!!! warning ""
     No pongas `output` ni `launch` en el bloque `process`: `mgpd` los agrega solo. Si copiás un `proc_card_mg5.dat` de MadGraph, sacale la línea `output ...`.
 
 Correr la producción en HTCondor:
