@@ -63,13 +63,14 @@ Ver [Condor + Apptainer](htcondor.md#condor-apptainer).
 
 ## mgpd
 
+Con este comando se puede correr el workflow de forma local o en HTCondor.
+
 !!! note ""
     Esta sección resume lo básico. La documentación completa está en el [README](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md), y hay configuraciones de ejemplo en [examples](https://github.com/franaln/mg-pythia-delphes/tree/main/examples).
 
-Con este comando se puede correr el workflow de forma local o en HTCondor.
+!!! info ""
 
-!!! info "Si venís de `run_mg_pythia_delphes.sh`"
-    Podés usar el mismo archivo de configuración que usabas con el script viejo:
+    Si venís de `run_mg_pythia_delphes.sh`, podés usar el mismo archivo de configuración que usabas con el script viejo:
 
     ```bash
     mgpd run config.yml -o /mnt/R5/<user>/output --mode condor
