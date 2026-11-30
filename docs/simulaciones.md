@@ -138,16 +138,107 @@ mgpd create-analysis
 mgpd analyse /mnt/R5/<user>/project_pp_X_run_01/merged --config analysis.yml -o analysis-results
 ```
 
-!!! tip "Uso avanzado"
-    Para más opciones, mirá el README:
+### Uso avanzado
+
+!!! note ""
+    Más opciones en el README:
 
     - [Configuración](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#configuration): todas las opciones de `config.yml`, scans de parámetros y MadSpin
-    - [Jobs multicore](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#multicore-jobs)
-    - [Gridpacks](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#gridpacks)
     - [Recuperación selectiva](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#selective-recovery) de jobs
     - [Merge parcial o por formato](https://github.com/franaln/mg-pythia-delphes/blob/main/README.md#merging) (`--allow-partial`, `--formats`)
 
-### Modelos extra
+#### Jobs multicore
+
+MadGraph puede correr los canales del survey/refine en paralelo y repartir el shower de Pythia8 entre varios cores. Eso se controla con `run.cores` en `config.yml`:
+
+```yaml
+run:
+  cores: slot   # default en condor
+```
+
+- `slot` (default en modo `condor`): usa todas las CPUs del slot donde cae el job. Los slots de jupiter son fijos (2 a 4 CPUs) y el job ocupa el slot entero igual, así que en general conviene dejarlo así.
+- Un número `N`: pide `request_cpus = N`. El job solo puede correr en slots con al menos `N` CPUs, así que puede quedar más tiempo esperando.
+
+En los modos locales se usa un solo core salvo que pongas un número.
+
+!!! warning ""
+    Cada canal en paralelo es un proceso aparte, así que la memoria crece con la cantidad de cores. Si los jobs se quedan sin memoria, bajá `cores`.
+
+Si tenés una configuración vieja con un bloque `expert` (`mode: multi`, `ncores: N`), sacalo y poné `run.cores: N`. `mgpd validate-config` te avisa.
+
+#### Gridpacks
+
+Con un gridpack, el survey de MadGraph corre una sola vez y después cada job genera eventos a partir de esas grillas, sin repetir la integración. Sirve cuando querés muchos jobs del mismo proceso. Son dos producciones separadas, las dos en modo `condor` y con la misma imagen.
+
+**1. Crear el gridpack.** Un solo job, sin cards de MadSpin, Pythia8 ni Delphes (MadGraph no puede crear un gridpack con una card de MadSpin):
+
+```yaml
+run:
+  name: tt_gridpack
+  mode: condor
+  image: mg-pythia-delphes-3.3.2
+  nevents: 100
+  njobs: 1
+  gridpack: create
+  outputs: [gridpack, log]
+
+process: |
+  import model sm
+  generate p p > t t~
+
+cards:
+  run: run_card.dat
+
+options:
+  seed: 1001
+```
+
+```bash
+mgpd run create.yml -o /mnt/R5/<user>/tt_gridpack_run_01 --mode condor
+mgpd validate-results /mnt/R5/<user>/tt_gridpack_run_01
+```
+
+Cuando termina, extraé el gridpack del output:
+
+```bash
+cd /mnt/R5/<user>/tt_gridpack_run_01
+tar -xzf output_tt_gridpack_*.tar.gz --wildcards '*_gridpack.tar.gz'
+```
+
+**2. Generar eventos.** Poné en `run.gridpack` el archivo que extrajiste. El proceso y las cards de run y de parámetros ya vienen en el gridpack, así que acá solo van `nevents`, `njobs`, `outputs`, `options.seed` y, si querés, las cards de MadSpin, Pythia8 y Delphes:
+
+```yaml
+run:
+  name: tt_events
+  mode: condor
+  image: mg-pythia-delphes-3.3.2
+  nevents: 10000
+  njobs: 20
+  gridpack: /mnt/R5/<user>/tt_gridpack_run_01/output_tt_gridpack_<cluster>_0_gridpack.tar.gz
+  outputs: [lhe, root, log]
+
+cards:
+  madspin: madspin_card.dat
+  pythia: pythia8_card.dat
+  delphes: delphes_card_ATLAS.dat
+
+options:
+  seed: 2001
+```
+
+```bash
+mgpd run events.yml -o /mnt/R5/<user>/tt_events_run_01 --mode condor
+```
+
+A partir de acá, `status`, `validate-results`, `recover` y `merge` funcionan igual que antes. La producción guarda una copia del gridpack, así que si después cambiás el archivo no la afecta.
+
+!!! warning "Limitaciones"
+    - La generación de eventos desde un gridpack usa un solo core (`gridrun` lo fuerza). `run.cores` solo acelera Pythia8. Si lo que más tarda es generar eventos (por ejemplo, procesos loop-induced), varios jobs multicore sin gridpack terminan antes.
+    - El survey usa una precisión fija, y la sección eficaz de cada job sale de ese survey.
+
+Ejemplo completo en [example12_gridpack](https://github.com/franaln/mg-pythia-delphes/tree/main/examples/example12_gridpack).
+
+#### Modelos extra
 
 No tenés permiso para escribir en el directorio `models` de MadGraph dentro de la imagen, así que para agregar o restringir un modelo usá un directorio temporal:
 
