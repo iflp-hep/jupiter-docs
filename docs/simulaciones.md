@@ -16,13 +16,6 @@ Modelos extra incluidos:
 - `SM_LQHH_MU2-LAM3-LAM1-LAM2`
 - `SM_LQs`
 
-Más detalles en [GitHub](https://github.com/franaln/mg-pythia-delphes/tree/main/examples) y en [Docker Hub](https://hub.docker.com/r/franaln/mg-pythia-delphes).
-
-En `jupiter`, ver las imágenes disponibles:
-
-```bash
-mgpd images
-```
 
 ## Cómo usarlas
 
@@ -77,6 +70,12 @@ Con este comando se puede correr el workflow de forma local o en HTCondor.
     ```
 
 
+Para ver las imágenes disponibles en JUPITER:
+
+```bash
+mgpd images
+```
+
 Ejemplo con el directorio de configuración `project_pp_X` (con un `config.yml`) y el directorio de producción `/mnt/R5/<user>/project_pp_X_run_01`.
 
 Crear un proyecto nuevo:
@@ -93,6 +92,14 @@ mgpd validate-config project_pp_X
 
 !!! warning ""
     No pongas `output` ni `launch` en el bloque `process`: `mgpd` los agrega solo. Si copiás un `proc_card_mg5.dat` de MadGraph, sacale la línea `output ...`.
+
+Antes de mandar todo a HTCondor, podes probar la configuración localmente con pocos eventos. En `project_pp_X/config.yml` bajá `run.nevents` (por ejemplo a 100) y poné `run.njobs: 1`, y corré:
+
+```bash
+mgpd run project_pp_X -o /mnt/R5/<user>/project_pp_X_test --mode local
+```
+
+En jupiter, `--mode local` corre los jobs uno atrás del otro en la misma sesión, con la imagen de Apptainer. Por eso conviene que la prueba sea chica. Si termina bien, revisá el output con `mgpd validate-results /mnt/R5/<user>/project_pp_X_test` y volvé a poner los valores de `nevents` y `njobs` para la producción.
 
 Correr la producción en HTCondor:
 
