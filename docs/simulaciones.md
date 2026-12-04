@@ -86,6 +86,9 @@ mgpd create project_pp_X --process "generate p p > ta+ ta-" --level detector --m
 
 Antes de correr, revisá `project_pp_X/config.yml` (imagen, `nevents` por job, `njobs`, outputs) y las cards en `project_pp_X/cards/`. Después chequeá la configuración:
 
+!!! note "Modelos distintos de `sm`"
+    La param card que trae `mgpd` es la del modelo `sm`. Si el proceso importa otro modelo (incluidas restricciones como `sm-full` o `sm-no_b_mass`), `mgpd create` no pone `cards.param` y MadGraph usa la param card por defecto de ese modelo. Para cambiar parámetros, corré una vez, copiá `RUN/Cards/param_card.dat` de la producción a `cards/` y poné `cards.param`. `mgpd validate-config` te avisa si importás otro modelo y seguís usando la card de `sm`.
+
 ```bash
 mgpd validate-config project_pp_X
 ```
@@ -114,6 +117,14 @@ Ver el estado de la producción:
 ```bash
 mgpd status /mnt/R5/<user>/project_pp_X_run_01
 ```
+
+Con `--stages` también estima en qué etapa está cada job que está corriendo (`survey`, `event_generation`, `pythia8`, `delphes`, etc.), mirando el final de su stdout. Muestra el progreso de MadGraph o Pythia8 si aparece y las últimas líneas de `ERROR` del log:
+
+```bash
+mgpd status /mnt/R5/<user>/project_pp_X_run_01 --stages
+```
+
+Es solo una estimación: el estado que vale es el de HTCondor. Revisa como mucho 50 jobs por llamada.
 
 Validar el output cuando termina. Que los jobs figuren como `completed` no significa que los outputs estén bien:
 
@@ -166,18 +177,20 @@ run:
 - `slot` (default en modo `condor`): usa todas las CPUs del slot donde cae el job. Los slots de jupiter son fijos (2 a 4 CPUs) y el job ocupa el slot entero igual, así que en general conviene dejarlo así.
 - Un número `N`: pide `request_cpus = N`. El job solo puede correr en slots con al menos `N` CPUs, así que puede quedar más tiempo esperando.
 
-En los modos locales se usa un solo core salvo que pongas un número.
+En los modos locales se usa un solo core salvo que pongas un número. En el nodo de login de jupiter, que comparten todos los usuarios, una corrida local puede usar como mucho 6 cores (los jobs de HTCondor no tienen ese límite).
 
 !!! warning ""
     Cada canal en paralelo es un proceso aparte, así que la memoria crece con la cantidad de cores. Si los jobs se quedan sin memoria, bajá `cores`.
+
+En procesos loop-induced (`[noborn=QCD]`), MadGraph reparte cada iteración del survey de un canal en pocos jobs, así que cuando quedan uno o dos canales lentos la mayoría de los cores no hacen nada. Con más de un core, `mgpd` agrega `set survey_splitting` con la cantidad de cores para que esos canales usen todos. Si ponés `survey_splitting` en la run card o en `options.extra`, se respeta tu valor.
 
 Si tenés una configuración vieja con un bloque `expert` (`mode: multi`, `ncores: N`), sacalo y poné `run.cores: N`. `mgpd validate-config` te avisa.
 
 #### Gridpacks
 
-Con un gridpack, el survey de MadGraph corre una sola vez y después cada job genera eventos a partir de esas grillas, sin repetir la integración. Sirve cuando querés muchos jobs del mismo proceso. Son dos producciones separadas, las dos en modo `condor` y con la misma imagen.
+Con un gridpack, el survey de MadGraph corre una sola vez y después cada job genera eventos a partir de esas grillas, sin repetir la integración. Sirve cuando querés muchos jobs del mismo proceso. Son dos producciones separadas y con la misma imagen: la generación de eventos corre en modo `condor`, y el gridpack se puede crear en `condor` o localmente.
 
-**1. Crear el gridpack.** Un solo job, sin cards de MadSpin, Pythia8 ni Delphes (MadGraph no puede crear un gridpack con una card de MadSpin):
+**1. Crear el gridpack.** Un solo job, sin cards de MadSpin, Pythia8 ni Delphes (MadGraph no puede crear un gridpack con una card de MadSpin). `mgpd` deja afuera del gridpack los logs del survey, que no hacen falta para generar eventos y en procesos loop-induced suelen ser la mayor parte del tamaño:
 
 ```yaml
 run:
@@ -212,6 +225,16 @@ cd /mnt/R5/<user>/tt_gridpack_run_01
 tar -xzf output_tt_gridpack_*.tar.gz --wildcards '*_gridpack.tar.gz'
 ```
 
+??? tip "Crear el gridpack localmente"
+    Sirve si querés usar más cores de los que tiene un slot de HTCondor. Poné un número en `run.cores` (como mucho 6 en el nodo de login) y corré con `--mode local`:
+
+    ```bash
+    mgpd run create.yml -o /mnt/R5/<user>/tt_gridpack_run_01 --mode local
+    mgpd validate-results /mnt/R5/<user>/tt_gridpack_run_01
+    ```
+
+    El gridpack queda en `RUN/Events/run_01/<sample>_gridpack.tar.gz` dentro del directorio del job, así que no hay que extraer nada: poné ese archivo en `run.gridpack`.
+
 **2. Generar eventos.** Poné en `run.gridpack` el archivo que extrajiste. El proceso y las cards de run y de parámetros ya vienen en el gridpack, así que acá solo van `nevents`, `njobs`, `outputs`, `options.seed` y, si querés, las cards de MadSpin, Pythia8 y Delphes:
 
 ```yaml
@@ -239,9 +262,25 @@ mgpd run events.yml -o /mnt/R5/<user>/tt_events_run_01 --mode condor
 
 A partir de acá, `status`, `validate-results`, `recover` y `merge` funcionan igual que antes. La producción guarda una copia del gridpack, así que si después cambiás el archivo no la afecta.
 
+**Varios cores por job.** `gridrun` usa un solo core. Para generar eventos en paralelo, poné en la producción de eventos `run.gridruns: N` y un `run.cores` de al menos `N`:
+
+```yaml
+run:
+  nevents: 10000
+  njobs: 20
+  cores: 4
+  gridruns: 4
+```
+
+Cada job corre `N` gridruns en paralelo, cada uno con unos `nevents`/N eventos y su propia semilla, junta los LHE y después corre Pythia8 y Delphes una sola vez. Cada job sigue devolviendo una muestra con `nevents` eventos.
+
+- Conviene cuando lo que más tarda es la generación de eventos, como en procesos loop-induced.
+- Cada gridrun da su propia estimación de la sección eficaz, y si difieren en más de 5% el job falla. Dale a cada gridrun suficientes eventos.
+- Cada gridrun usa una copia del gridpack, así que el job necesita más disco y memoria, y un slot con al menos `run.cores` CPUs.
+
 !!! warning "Limitaciones"
-    - La generación de eventos desde un gridpack usa un solo core (`gridrun` lo fuerza). `run.cores` solo acelera Pythia8. Si lo que más tarda es generar eventos (por ejemplo, procesos loop-induced), varios jobs multicore sin gridpack terminan antes.
-    - El survey usa una precisión fija, y la sección eficaz de cada job sale de ese survey.
+    - Sin `run.gridruns`, `run.cores` solo acelera Pythia8.
+    - El survey usa una precisión fija. La sección eficaz de cada job es la que estima MadGraph con los eventos de ese job, así que varía un poco de un job a otro.
 
 Ejemplo completo en [example12_gridpack](https://github.com/franaln/mg-pythia-delphes/tree/main/examples/example12_gridpack).
 
