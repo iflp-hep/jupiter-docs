@@ -18,7 +18,7 @@ Todos los nodos tienen AlmaLinux 9, acceso a `/mnt/R5` y a CVMFS.
 ## Contenido
 
 - [Acceso](acceso.md): conectarse por SSH, tmux y screen
-- [Almacenamiento](almacenamiento.md): home, scratch, RAID y directorios compartidos
+- [Almacenamiento](almacenamiento.md): home, scratch, RAID, directorios compartidos, backups y cómo recuperar archivos borrados
 - [Apptainer](apptainer.md): containers
 - [HTCondor](htcondor.md): mandar jobs a los nodos de cómputo
 - [Python, GPU y Jupyter](python-gpu.md): virtual environments, conda, GPU y notebooks
