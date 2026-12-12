@@ -28,9 +28,8 @@ Para guardar datos con más espacio:
 /mnt/R5/<user>
 ```
 
-- No está en el nodo principal y es HDD, así que es más lento. Pero todos los nodos tienen acceso, así que se puede usar desde HTCondor.
-- Para descargar datos (por ejemplo con `rucio download`), corré la descarga desde el nodo principal directamente en `/mnt/R5/<user>`. La velocidad la limita internet, no el disco.
-- No se puede entrar al nodo de almacenamiento (`n1`): todo se hace desde el nodo principal.
+- Todos los nodos tienen acceso, así que se puede usar desde HTCondor.
+
 
 ## Directorios compartidos
 
