@@ -69,6 +69,10 @@ rsync -avP jupiter:~/resultados/ resultados/   # traer un directorio (retoma si 
 
 La extensión *Remote - SSH* abre carpetas del cluster directamente en el editor: F1 → *Remote-SSH: Connect to Host* → `jupiter`.
 
+### En el navegador (JupyterHub)
+
+El navegador de archivos de JupyterLab también sirve para ver, subir y bajar archivos desde el navegador. Ver [JupyterHub](python-gpu.md#jupyterhub).
+
 ## tmux y screen
 
 `tmux` y `screen` están instalados. Sirven para dejar una sesión abierta con algo corriendo aunque te desconectes.

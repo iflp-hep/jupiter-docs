@@ -114,7 +114,29 @@ xgb_model = xgb.XGBRegressor(tree_method="hist", device="cuda")
 
 ## Jupyter notebooks
 
-También podés usar la GPU desde un notebook en tu computadora, con VSCode o con Jupyter en el navegador.
+También podés usar la GPU desde un notebook: con JupyterHub en el navegador (lo más simple) o con VSCode.
+
+### JupyterHub
+
+En `jupiter` corre un JupyterHub: entrás con tu usuario y contraseña del cluster y tenés tu propio JupyterLab, con tus archivos, una terminal y los notebooks con la GPU. No hace falta arrancar nada a mano.
+
+1. En tu computadora, abrí el túnel (queda corriendo en segundo plano):
+
+    ```bash
+    ssh -NfL 8000:localhost:8000 jupiter
+    ```
+
+2. Abrí <http://localhost:8000> en el navegador y entrá con tu usuario y contraseña del cluster.
+
+3. Elegí el kernel del environment que quieras usar, por ejemplo `venvs/ml-torch`. Están todos los de `/opt/venvs` y `/opt/venvs-hep`, y los que agregues con `install_env_kernel`.
+
+En el panel de la izquierda podés navegar tus archivos, abrirlos y subir o bajar archivos (arrastrando, o con clic derecho → *Download*). *File → New → Terminal* abre una terminal en `jupiter`, como por ssh.
+
+!!! note ""
+    - Para cerrar la sesión del todo: *File → Hub Control Panel → Stop My Server*. Cerrar la pestaña no la cierra.
+    - Un kernel que no se usa durante 12 horas se cierra solo (libera la memoria de la GPU), y tu server se apaga tras 24 horas sin actividad. Tus archivos quedan; lo que estaba en la memoria del kernel se pierde.
+    - El límite de memoria es el mismo que en la terminal (48 GB por usuario en `jupiter`).
+    - Si `ssh -NfL` dice que el puerto 8000 está ocupado en tu computadora, usá otro: `ssh -NfL 8800:localhost:8000 jupiter` y abrí <http://localhost:8800>.
 
 ### VSCode
 
@@ -122,9 +144,9 @@ También podés usar la GPU desde un notebook en tu computadora, con VSCode o co
 2. En un notebook, elegí **Select Kernel → Jupyter Kernel** y el kernel que quieras usar.
 3. Si no lo detecta automáticamente, usá **Select interpreter** con el path del environment (por ejemplo `/opt/venvs/ml/bin/python`) y después **Select Kernel** con ese mismo environment.
 
-### Jupyter en el navegador
+### Jupyter a mano
 
-En el cluster, activá el environment y arrancá el server:
+Si preferís arrancar tu propio server de Jupyter en vez de usar JupyterHub, activá el environment y arrancalo en el cluster:
 
 ```bash
 load_venv ml
