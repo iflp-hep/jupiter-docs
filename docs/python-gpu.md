@@ -89,7 +89,7 @@ install_env_kernel /opt/conda-envs-hep/<env-name>
 El nodo principal tiene una GPU RTX 3090 para machine learning.
 
 !!! warning ""
-    **Chequeá el uso de la GPU antes de usarla.** Podés ver su estado con `nvidia-smi` o `nvtop`.
+    **Chequeá el uso de la GPU antes de usarla.** Podés ver su estado con `nvidia-smi`, `nvtop` o [`juno gpu`](juno.md#gpu).
 
 **Keras:** por defecto usa la GPU. Para deshabilitarla:
 

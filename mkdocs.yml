@@ -57,4 +57,5 @@ nav:
   - ROOT: root.md
   - ATLAS: atlas.md
   - Simulaciones: simulaciones.md
+  - Juno: juno.md
   - Claude: claude.md

@@ -86,7 +86,7 @@ Cuando el job arranca, quedás en una terminal en el nodo, en un directorio temp
 - El job interactivo ocupa un slot como cualquier otro, así que cuenta para el límite de jobs por usuario. Salí cuando termines.
 
 !!! warning "No corras análisis pesados en el nodo principal"
-    El nodo principal lo comparten todos para login, Jupyter y la GPU. Cada usuario puede usar hasta 48 GB de memoria ahí: si un proceso pasa ese límite, el sistema lo mata. Para leer archivos grandes, procesalos por partes (por ejemplo con `uproot.iterate`, guardando solo lo que necesitás de cada parte) o usá un job interactivo.
+    El nodo principal lo comparten todos para login, Jupyter y la GPU. Cada usuario puede usar hasta 48 GB de memoria ahí: si un proceso pasa ese límite, el sistema lo mata (con [`juno mem`](juno.md#memoria) ves cuánto estás usando). Para leer archivos grandes, procesalos por partes (por ejemplo con `uproot.iterate`, guardando solo lo que necesitás de cada parte) o usá un job interactivo.
 
 ## Condor + Apptainer
 
