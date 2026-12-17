@@ -1,6 +1,6 @@
 # Juno
 
-**Juno** es el sistema que monitorea el cluster: cada pocos minutos revisa los nodos, HTCondor, la GPU, el almacenamiento y la memoria del nodo principal, y le avisa al administrador si algo anda mal.
+[**Juno**](https://es.wikipedia.org/wiki/Juno_(sonda_espacial)) es el sistema que monitorea el cluster: cada pocos minutos revisa los nodos, HTCondor, la GPU, el almacenamiento y la memoria del nodo principal, y le avisa al administrador si algo anda mal.
 
 Desde el nodo principal podés usar el comando `juno` para ver el estado de lo que te interesa: cuánto se está usando HTCondor y la GPU, cuánto espacio ocupan tus directorios o cuánta memoria estás usando.
 
@@ -102,10 +102,10 @@ Nodes (last check, every 15 min):
 
 ## Mails de Juno
 
-Juno te puede mandar un mail si:
+Capaz recibís un mail automático de Juno si:
 
 - uno de tus directorios ocupa demasiado espacio,
 - estás usando mucha memoria en el nodo principal y te acercás al límite,
 - el sistema mató uno de tus procesos por pasar el límite de memoria.
 
-El mail explica qué pasó y qué hacer. Si no sabés cómo resolverlo, escribile al administrador.
+El mail explica qué pasó y qué hacer. Si no sabés cómo resolverlo, escribime.
