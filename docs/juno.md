@@ -4,6 +4,13 @@
 
 Desde el nodo principal podés usar el comando `juno` para ver el estado de lo que te interesa: cuánto se está usando HTCondor y la GPU, cuánto espacio ocupan tus directorios o cuánta memoria estás usando.
 
+Capaz recibís un mail automático de Juno si:
+- uno de tus directorios ocupa demasiado espacio,
+- estás usando mucha memoria en el nodo principal y te acercás al límite,
+- el sistema mató uno de tus procesos por pasar el límite de memoria.
+
+El mail explica qué pasó y qué hacer. Si no sabés cómo resolverlo, escribime.
+
 ## Comandos
 
 Corré `juno` (o `juno help`) para ver la lista:
@@ -99,13 +106,3 @@ Nodes (last check, every 15 min):
   n3   ✓ on
   ...
 ```
-
-## Mails de Juno
-
-Capaz recibís un mail automático de Juno si:
-
-- uno de tus directorios ocupa demasiado espacio,
-- estás usando mucha memoria en el nodo principal y te acercás al límite,
-- el sistema mató uno de tus procesos por pasar el límite de memoria.
-
-El mail explica qué pasó y qué hacer. Si no sabés cómo resolverlo, escribime.
