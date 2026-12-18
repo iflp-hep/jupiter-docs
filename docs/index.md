@@ -4,8 +4,10 @@
 
 !!! info ""
     Para conectarte necesitás acceso a la VPN y una cuenta en el cluster. Ver [Acceso](acceso.md).
-
     Ante cualquier problema o consulta, escribile al administrador del cluster.
+
+!!! info ""
+    **Juno** es el sistema que monitorea el cluster. Podés usar el comando `juno` para ver el estado de la GPU, condor, etc. Y capaz te manda un mail si uno de tus directorios ocupa demasiado espacio, o estás usando mucha memoria.  Ver [Juno](juno.md).
 
 ## Recursos
 
@@ -14,6 +16,8 @@
 - 6 nodos de cómputo para ejecutar jobs de HTCondor (~20 slots)
 
 Todos los nodos tienen AlmaLinux 9, acceso a `/mnt/R5` y a CVMFS.
+
+
 
 ## Contenido
 
